@@ -187,6 +187,10 @@
           <span id="live-clock" class="font-mono text-4xl sm:text-5xl font-bold tracking-tight text-indigo-600 dark:text-indigo-400 tabular-nums leading-none">--:--:--</span>
         </div>
         <div class="flex flex-wrap items-center sm:justify-end gap-2">
+          <button type="button" onclick="toggleFullscreen()" id="fullscreen-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm transition" title="Schermo intero">
+            <svg id="fullscreen-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            <span id="fullscreen-label">Schermo intero</span>
+          </button>
           <button type="button" onclick="toggleOrientation()" id="orientation-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm transition" title="Cambia layout Orizzontale / Verticale">
             <svg id="orientation-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/></svg>
             <span id="orientation-label">Verticale</span>
@@ -501,6 +505,41 @@
     function toggleOrientation() {
       applyOrientation(!document.body.classList.contains('portrait-mode'));
     }
+
+    function updateFullscreenBtn() {
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      const label = document.getElementById('fullscreen-label');
+      const icon = document.getElementById('fullscreen-icon');
+      if (!label || !icon) return;
+      if (isFs) {
+        label.textContent = 'Esci';
+        icon.innerHTML = '<path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>';
+      } else {
+        label.textContent = 'Schermo intero';
+        icon.innerHTML = '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>';
+      }
+    }
+
+    function toggleFullscreen() {
+      const el = document.documentElement;
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      if (!isFs) {
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (req) {
+          Promise.resolve(req.call(el)).catch(() => {
+            showToast('Usa il menu del browser del monitor (☰ → Schermo intero)', 'info');
+          });
+        } else {
+          showToast('Usa il menu del browser del monitor (☰ → Schermo intero)', 'info');
+        }
+      } else {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+      }
+    }
+
+    document.addEventListener('fullscreenchange', updateFullscreenBtn);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenBtn);
 
     /* =====================================================================
        METEO LIVE (Open-Meteo per Fara Gera d'Adda & Milano Lambrate)
