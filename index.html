@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Gabriel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    };
+  </script>
+  <style>
+    .glass-card {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-enter {
+      animation: toastIn 0.2s ease-out forwards;
+    }
+
+    /* =========================================================
+       TEMA SCURO E-INK (Nero opaco + toni di grigio, stile e-reader)
+       ========================================================= */
+    html.dark body,
+    html.dark #preview-root {
+      background-color: #000000 !important;
+      color: #b8b8b2 !important;
+      letter-spacing: 0.01em;
+    }
+    html.dark header {
+      border-color: #262624 !important;
+    }
+    html.dark .glass-card {
+      background-color: #090909 !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: 1.5px solid #2b2b28 !important;
+      box-shadow: none !important;
+    }
+    html.dark [class*="bg-gradient-to-"] {
+      background-image: none !important;
+      background-color: #111110 !important;
+      border-color: #2e2e2b !important;
+    }
+    html.dark input,
+    html.dark [class*="dark:bg-slate-800"],
+    html.dark [class*="dark:bg-slate-900"],
+    html.dark [class*="dark:bg-slate-950"] {
+      background-color: #111110 !important;
+      border-color: #2a2a27 !important;
+      color: #b8b8b2 !important;
+      box-shadow: none !important;
+    }
+    html.dark [class*="dark:border-slate-"],
+    html.dark [class*="border-slate-200"] {
+      border-color: #262624 !important;
+    }
+    html.dark h1,
+    html.dark h2,
+    html.dark #live-clock,
+    html.dark #meteo-quick-temp,
+    html.dark #meteo-active-label,
+    html.dark #cal-month-label {
+      color: #c4c4be !important;
+    }
+    html.dark [class*="text-white"],
+    html.dark [class*="dark:text-white"],
+    html.dark [class*="dark:text-slate-100"],
+    html.dark [class*="dark:text-slate-200"] {
+      color: #b8b8b2 !important;
+    }
+    html.dark [class*="text-indigo-"],
+    html.dark [class*="text-sky-"],
+    html.dark [class*="text-emerald-"],
+    html.dark [class*="text-amber-"],
+    html.dark [class*="text-rose-"] {
+      color: #a8a8a2 !important;
+    }
+    html.dark [class*="text-slate-400"],
+    html.dark [class*="text-slate-500"],
+    html.dark [class*="dark:text-slate-400"],
+    html.dark [class*="dark:text-slate-500"] {
+      color: #787872 !important;
+    }
+    html.dark button.bg-indigo-600,
+    html.dark button.bg-sky-600,
+    html.dark button.bg-emerald-600 {
+      background-color: #a8a8a2 !important;
+      color: #080808 !important;
+      border: 1.5px solid #a8a8a2 !important;
+      box-shadow: none !important;
+    }
+    html.dark button.bg-indigo-600:hover,
+    html.dark button.bg-sky-600:hover,
+    html.dark button.bg-emerald-600:hover {
+      background-color: #94948e !important;
+      border-color: #94948e !important;
+    }
+    html.dark [class*="bg-indigo-50"],
+    html.dark [class*="bg-sky-50"],
+    html.dark [class*="bg-sky-500/15"],
+    html.dark [class*="bg-emerald-50"],
+    html.dark [class*="bg-rose-50"],
+    html.dark [class*="dark:bg-indigo-500/15"],
+    html.dark [class*="dark:bg-sky-500/15"],
+    html.dark [class*="dark:bg-emerald-500/15"],
+    html.dark [class*="dark:bg-rose-500/15"] {
+      background-color: #161614 !important;
+      border: 1px solid #343430 !important;
+      color: #b0b0aa !important;
+    }
+    html.dark .bg-indigo-500.rounded-full {
+      background-color: #b0b0aa !important;
+    }
+    html.dark .bg-emerald-500.rounded-full {
+      background-color: transparent !important;
+      box-shadow: inset 0 0 0 1.5px #b0b0aa !important;
+    }
+    html.dark button.bg-indigo-600 .bg-white.rounded-full {
+      background-color: #080808 !important;
+    }
+    html.dark button.bg-indigo-600 .bg-emerald-200.rounded-full {
+      background-color: transparent !important;
+      box-shadow: inset 0 0 0 1.5px #080808 !important;
+    }
+    html.dark [class*="ring-indigo-400"] {
+      --tw-ring-color: #9e9e98 !important;
+      background-color: #151513 !important;
+      color: #c4c4be !important;
+    }
+    html.dark #toast-container > div {
+      background-color: #a8a8a2 !important;
+      color: #080808 !important;
+      border: 1.5px solid #080808 !important;
+    }
+
+    /* =========================================================
+       MODALITÀ VERTICALE (Monitor 9:16 ruotato)
+       ========================================================= */
+    body.portrait-mode #dashboard-shell {
+      max-width: 560px !important;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    body.portrait-mode header {
+      grid-template-columns: 1fr !important;
+      text-align: center !important;
+      gap: 0.75rem !important;
+    }
+    body.portrait-mode header > div:first-child {
+      text-align: center !important;
+      order: 2;
+    }
+    body.portrait-mode header > div:nth-child(2) {
+      order: 1;
+    }
+    body.portrait-mode header > div:nth-child(3) {
+      order: 3;
+      justify-content: center !important;
+    }
+    body.portrait-mode #row-1,
+    body.portrait-mode #row-2 {
+      grid-template-columns: 1fr !important;
+      min-height: auto !important;
+    }
+    body.portrait-mode #row-1 > section {
+      grid-column: span 1 / span 1 !important;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 dark:bg-black text-slate-900 dark:text-[#b8b8b2] antialiased p-0 m-0 transition-colors duration-200 min-h-screen">
+  <div id="preview-root" class="min-h-screen bg-slate-100 dark:bg-black text-slate-900 dark:text-[#b8b8b2] transition-colors duration-200 p-4 sm:p-6">
+    <div id="dashboard-shell" class="max-w-7xl mx-auto transition-all duration-300">
+
+      <!-- HEADER: Saluto e Data a sinistra, Orologio centrato, Toggle Layout + Tema a destra -->
+      <header class="mb-5 grid grid-cols-1 sm:grid-cols-3 items-center gap-3 pb-4 border-b border-slate-200/80 dark:border-slate-800/80">
+        <div class="text-left">
+          <h1 id="greeting-text" class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">Buonasera, Gabriel</h1>
+          <p id="live-date" class="text-sm font-medium text-slate-500 dark:text-slate-400 capitalize mt-0.5">--</p>
+        </div>
+        <div class="text-center">
+          <span id="live-clock" class="font-mono text-4xl sm:text-5xl font-bold tracking-tight text-indigo-600 dark:text-indigo-400 tabular-nums leading-none">--:--:--</span>
+        </div>
+        <div class="flex flex-wrap items-center sm:justify-end gap-2">
+          <button type="button" onclick="toggleOrientation()" id="orientation-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm transition" title="Cambia layout Orizzontale / Verticale">
+            <svg id="orientation-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/></svg>
+            <span id="orientation-label">Verticale</span>
+          </button>
+          <button type="button" onclick="toggleTheme()" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm transition">
+            <span id="theme-icon-wrap" class="inline-flex items-center justify-center w-4 h-4"></span>
+            <span id="theme-label">Modalità Chiara</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- GRIGLIA DASHBOARD 3 + 3 -->
+      <main class="space-y-6">
+
+        <!-- RIGA 1: Agenda (Sinistra) | Calendario (Centro) | Meteo (Destra) -->
+        <div id="row-1" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch lg:min-h-[540px]">
+
+          <!-- SINISTRA: AGENDA -->
+          <section class="lg:col-span-4 min-w-0 h-full flex flex-col glass-card bg-white/80 dark:bg-slate-900/75 border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div class="min-w-0">
+                <h2 class="text-base font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-2">
+                  <svg class="w-5 h-5 text-indigo-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 2v4M16 2v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>
+                  </svg>
+                  Agenda
+                </h2>
+                <p id="agenda-selected-date-label" class="text-sm font-semibold text-indigo-600 dark:text-indigo-400 capitalize mt-0.5 truncate">--</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="selectToday()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                  Oggi
+                </button>
+                <label class="cursor-pointer px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 transition inline-flex items-center gap-1" title="Importa file .ics">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  .ics
+                  <input type="file" accept=".ics,text/calendar" onchange="importIcsFile(event)" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <form onsubmit="addAgendaEvent(event)" class="flex gap-2 mb-4">
+              <input type="time" id="agenda-time-input" value="10:00" required class="w-24 bg-slate-100 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-500 transition shrink-0" />
+              <input type="text" id="agenda-title-input" placeholder="Nuovo impegno..." required class="flex-1 min-w-0 bg-slate-100 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-indigo-500 transition" />
+              <button type="submit" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition shrink-0" title="Aggiungi impegno">
+                +
+              </button>
+            </form>
+
+            <div id="agenda-list" class="space-y-2.5"></div>
+
+            <div class="mt-auto pt-4 border-t border-slate-200/70 dark:border-slate-800/80">
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Prossimi impegni</span>
+                <span class="text-xs font-medium text-slate-400 dark:text-slate-500">Locale / .ics</span>
+              </div>
+              <div id="upcoming-list" class="space-y-2"></div>
+            </div>
+          </section>
+
+          <!-- CENTRO: CALENDARIO -->
+          <section class="lg:col-span-4 min-w-0 h-full flex flex-col glass-card bg-white/80 dark:bg-slate-900/75 border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-5">
+              <h2 class="text-base font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-2">
+                <svg class="w-5 h-5 text-indigo-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+                </svg>
+                Calendario
+              </h2>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="changeMonth(-1)" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition" title="Mese precedente">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                </button>
+                <span id="cal-month-label" class="text-base font-bold text-slate-700 dark:text-slate-200 min-w-[130px] text-center capitalize">--</span>
+                <button type="button" onclick="changeMonth(1)" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition" title="Mese successivo">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-7 gap-2 text-center text-xs font-bold text-slate-400 dark:text-slate-500 mb-2.5">
+              <span>Lun</span><span>Mar</span><span>Mer</span><span>Gio</span><span>Ven</span><span>Sab</span><span>Dom</span>
+            </div>
+
+            <div id="calendar-grid" class="grid grid-cols-7 gap-2 flex-1 content-start"></div>
+
+            <div class="flex items-center justify-center gap-5 mt-auto pt-4 border-t border-slate-200/70 dark:border-slate-800/80 text-xs text-slate-500 dark:text-slate-400">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> Locale</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Importato (.ics)</span>
+            </div>
+          </section>
+
+          <!-- DESTRA: METEO LIVE (Open-Meteo + link diretto 3BMeteo) -->
+          <section class="lg:col-span-4 min-w-0 h-full flex flex-col glass-card bg-white/80 dark:bg-slate-900/75 border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <h2 class="text-base font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-2">
+                <svg class="w-5 h-5 text-amber-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                </svg>
+                Meteo
+              </h2>
+              <a id="meteo-3b-page-link" href="https://www.3bmeteo.com/meteo/fara+gera+d-adda" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold px-3 py-1 rounded-xl bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-500/25 transition">
+                3BMeteo ↗
+              </a>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 mb-5">
+              <button type="button" onclick="selectWeatherPreset('fara')" data-meteo-preset="fara" class="meteo-preset-btn px-3 py-2.5 rounded-xl text-xs font-semibold bg-sky-600 text-white transition truncate">Fara Gera d'Adda</button>
+              <button type="button" onclick="selectWeatherPreset('lambrate')" data-meteo-preset="lambrate" class="meteo-preset-btn px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition truncate">Milano Lambrate</button>
+            </div>
+
+            <div class="flex items-center justify-between gap-4 p-5 rounded-2xl bg-gradient-to-br from-sky-500/10 via-indigo-500/10 to-transparent dark:from-sky-500/15 dark:via-indigo-500/10 border border-sky-200/50 dark:border-sky-800/40">
+              <div class="flex items-center gap-4 min-w-0">
+                <div id="meteo-icon-box" class="w-16 h-16 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-800 flex items-center justify-center shrink-0 shadow-sm"></div>
+                <div class="min-w-0">
+                  <div id="meteo-active-label" class="text-lg font-bold text-slate-900 dark:text-white truncate">Fara Gera d'Adda</div>
+                  <span id="meteo-role-badge" class="inline-block text-xs px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-700 dark:text-sky-300 font-semibold mt-1">Primaria</span>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div id="meteo-quick-temp" class="text-5xl font-bold font-mono text-slate-900 dark:text-white leading-none">--°</div>
+                <div id="meteo-quick-minmax" class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-2">Min --° · Max --°</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 mt-5 text-center">
+              <div class="rounded-2xl bg-slate-100/80 dark:bg-slate-800/60 py-3 px-1">
+                <div class="text-xs text-slate-400 dark:text-slate-500">Pioggia</div>
+                <div id="meteo-rain" class="text-sm font-bold text-slate-700 dark:text-slate-200 mt-1">--</div>
+              </div>
+              <div class="rounded-2xl bg-slate-100/80 dark:bg-slate-800/60 py-3 px-1">
+                <div class="text-xs text-slate-400 dark:text-slate-500">Vento</div>
+                <div id="meteo-wind" class="text-sm font-bold text-slate-700 dark:text-slate-200 mt-1">--</div>
+              </div>
+              <div class="rounded-2xl bg-slate-100/80 dark:bg-slate-800/60 py-3 px-1">
+                <div class="text-xs text-slate-400 dark:text-slate-500">Umidità</div>
+                <div id="meteo-humidity" class="text-sm font-bold text-slate-700 dark:text-slate-200 mt-1">--</div>
+              </div>
+            </div>
+
+            <div id="meteo-slots" class="grid grid-cols-3 gap-2.5 mt-5"></div>
+
+            <p id="meteo-quick-desc" class="text-sm text-slate-500 dark:text-slate-400 mt-auto pt-4 border-t border-slate-200/70 dark:border-slate-800/80 leading-relaxed">
+              Caricamento previsioni live...
+            </p>
+          </section>
+
+        </div>
+
+        <!-- RIGA 2: 3 Widget Mail vuoti pronti per il collegamento -->
+        <div id="row-2" class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+
+          <!-- 1. OUTLOOK POLIMI -->
+          <section class="min-w-0 h-full min-h-[260px] flex flex-col glass-card bg-white/80 dark:bg-slate-900/75 border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-5 shadow-sm">
+            <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-200/70 dark:border-slate-800/80">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-sky-50 dark:bg-slate-800 border border-sky-200/60 dark:border-slate-700 flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                </div>
+                <div class="min-w-0">
+                  <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">Outlook PoliMi</h2>
+                  <p class="text-xs text-slate-400 dark:text-slate-500 truncate">Università 1 · Microsoft 365</p>
+                </div>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">Pronto</span>
+            </div>
+            <div class="flex-1 flex flex-col items-center justify-center text-center rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 p-6">
+              <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">Nessun account collegato</p>
+              <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Qui appariranno le email universitarie PoliMi</p>
+            </div>
+          </section>
+
+          <!-- 2. OUTLOOK UNIMI -->
+          <section class="min-w-0 h-full min-h-[260px] flex flex-col glass-card bg-white/80 dark:bg-slate-900/75 border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-5 shadow-sm">
+            <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-200/70 dark:border-slate-800/80">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-slate-800 border border-indigo-200/60 dark:border-slate-700 flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                </div>
+                <div class="min-w-0">
+                  <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">Outlook UniMi</h2>
+                  <p class="text-xs text-slate-400 dark:text-slate-500 truncate">Università 2 · Microsoft 365</p>
+                </div>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">Pronto</span>
+            </div>
+            <div class="flex-1 flex flex-col items-center justify-center text-center rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 p-6">
+              <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">Nessun account collegato</p>
+              <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Qui appariranno le email universitarie UniMi</p>
+            </div>
+          </section>
+
+          <!-- 3. GMAIL PERSONALE -->
+          <section class="min-w-0 h-full min-h-[260px] flex flex-col glass-card bg-white/80 dark:bg-slate-900/75 border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-5 shadow-sm">
+            <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-200/70 dark:border-slate-800/80">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-rose-50 dark:bg-slate-800 border border-rose-200/60 dark:border-slate-700 flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4 text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                </div>
+                <div class="min-w-0">
+                  <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">Gmail</h2>
+                  <p class="text-xs text-slate-400 dark:text-slate-500 truncate">Personale · Posta in arrivo</p>
+                </div>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">Pronto</span>
+            </div>
+            <div class="flex-1 flex flex-col items-center justify-center text-center rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 p-6">
+              <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">Nessun account collegato</p>
+              <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Qui appariranno le email personali Gmail</p>
+            </div>
+          </section>
+
+        </div>
+
+      </main>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      THEME: 'dash_m5_theme',
+      ORIENTATION: 'dash_m5_orientation',
+      EVENTS: 'dash_m5_events',
+      WEATHER: 'dash_m5_weather'
+    };
+
+    function toDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    const nowDate = new Date();
+    const todayKey = toDateKey(nowDate);
+
+    const ICONS = {
+      sun: '<svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+      moon: '<svg class="w-4 h-4 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+      w_sun: '<svg class="w-7 h-7 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+      w_partly: '<svg class="w-7 h-7 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M17.66 6.34l1.41-1.41"/><path d="M16 12a4 4 0 0 0-7.46-2"/><path d="M17 18H7a4 4 0 0 1-.8-7.92A5 5 0 0 1 16 11h1a3.5 3.5 0 0 1 0 7z" class="text-sky-500" stroke="currentColor"/></svg>',
+      w_cloud: '<svg class="w-7 h-7 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/></svg>',
+      w_fog: '<svg class="w-7 h-7 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M3 18h18M5 21h14"/></svg>',
+      w_rain: '<svg class="w-7 h-7 text-sky-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6M8 14v6M12 16v6"/></svg>'
+    };
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = { success: 'bg-emerald-600 text-white', error: 'bg-rose-600 text-white', info: 'bg-indigo-600 text-white' };
+      toast.className = `toast-enter pointer-events-auto px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.2s';
+        setTimeout(() => toast.remove(), 200);
+      }, 2600);
+    }
+
+    function updateClockAndGreeting() {
+      const d = new Date();
+      const h = d.getHours();
+      const greet = h < 12 ? 'Buongiorno' : (h < 18 ? 'Buon pomeriggio' : 'Buonasera');
+      document.getElementById('greeting-text').textContent = `${greet}, Gabriel`;
+      document.getElementById('live-clock').textContent = d.toLocaleTimeString('it-IT');
+      document.getElementById('live-date').textContent = d.toLocaleDateString('it-IT', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+    }
+
+    function applyTheme(theme) {
+      const html = document.documentElement;
+      const iconWrap = document.getElementById('theme-icon-wrap');
+      const label = document.getElementById('theme-label');
+      if (theme === 'dark') {
+        html.classList.add('dark');
+        iconWrap.innerHTML = ICONS.sun;
+        label.textContent = 'Modalità Chiara';
+      } else {
+        html.classList.remove('dark');
+        iconWrap.innerHTML = ICONS.moon;
+        label.textContent = 'E-Ink Scuro';
+      }
+      try { localStorage.setItem(STORAGE_KEYS.THEME, theme); } catch (e) {}
+    }
+
+    function toggleTheme() {
+      applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+    }
+
+    function applyOrientation(portrait) {
+      document.body.classList.toggle('portrait-mode', portrait);
+      const label = document.getElementById('orientation-label');
+      const icon = document.getElementById('orientation-icon');
+      if (portrait) {
+        label.textContent = 'Orizzontale';
+        icon.innerHTML = '<rect x="2" y="6" width="20" height="12" rx="2"/>';
+      } else {
+        label.textContent = 'Verticale';
+        icon.innerHTML = '<rect x="6" y="2" width="12" height="20" rx="2"/>';
+      }
+      try { localStorage.setItem(STORAGE_KEYS.ORIENTATION, portrait ? 'portrait' : 'landscape'); } catch (e) {}
+    }
+
+    function toggleOrientation() {
+      applyOrientation(!document.body.classList.contains('portrait-mode'));
+    }
+
+    /* =====================================================================
+       METEO LIVE (Open-Meteo per Fara Gera d'Adda & Milano Lambrate)
+       ===================================================================== */
+    const WEATHER_CITIES = {
+      fara: { name: "Fara Gera d'Adda", role: 'Primaria', lat: 45.5565, lon: 9.5345, pageUrl: 'https://www.3bmeteo.com/meteo/fara+gera+d-adda' },
+      lambrate: { name: 'Milano Lambrate', role: 'Secondaria', lat: 45.4793, lon: 9.2489, pageUrl: 'https://www.3bmeteo.com/meteo/milano+lambrate' }
+    };
+
+    let activeWeatherKey = 'fara';
+
+    function wmoToInfo(code) {
+      if (code === 0) return { label: 'Sereno', icon: 'w_sun' };
+      if (code <= 3) return { label: 'Poco o parz. nuvoloso', icon: 'w_partly' };
+      if (code === 45 || code === 48) return { label: 'Nebbia / Foschia', icon: 'w_fog' };
+      if (code >= 51 && code <= 82) return { label: 'Pioggia / Rovesci', icon: 'w_rain' };
+      return { label: 'Nuvoloso', icon: 'w_cloud' };
+    }
+
+    async function loadLiveWeather(key) {
+      const city = WEATHER_CITIES[key] || WEATHER_CITIES.fara;
+      document.getElementById('meteo-active-label').textContent = city.name;
+      document.getElementById('meteo-role-badge').textContent = city.role;
+      document.getElementById('meteo-3b-page-link').href = city.pageUrl;
+
+      document.querySelectorAll('.meteo-preset-btn').forEach(btn => {
+        const isActive = btn.dataset.meteoPreset === key;
+        btn.className = isActive
+          ? 'meteo-preset-btn px-3 py-2.5 rounded-xl text-xs font-semibold bg-sky-600 text-white transition truncate'
+          : 'meteo-preset-btn px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition truncate';
+      });
+
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FRome&forecast_days=1`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const cur = data.current;
+        const info = wmoToInfo(cur.weather_code);
+        const minT = Math.round(data.daily.temperature_2m_min[0]);
+        const maxT = Math.round(data.daily.temperature_2m_max[0]);
+
+        document.getElementById('meteo-icon-box').innerHTML = ICONS[info.icon];
+        document.getElementById('meteo-quick-temp').textContent = `${Math.round(cur.temperature_2m)}°`;
+        document.getElementById('meteo-quick-minmax').textContent = `Min ${minT}° · Max ${maxT}°`;
+        document.getElementById('meteo-rain').textContent = cur.precipitation > 0 ? `${cur.precipitation} mm` : 'Assente';
+        document.getElementById('meteo-wind').textContent = `${Math.round(cur.wind_speed_10m)} km/h`;
+        document.getElementById('meteo-humidity').textContent = `${cur.relative_humidity_2m}%`;
+        document.getElementById('meteo-quick-desc').textContent = `${city.name}: ${info.label}. Aggiornato alle ${new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}.`;
+
+        const slots = [
+          ['Mattina', 9],
+          ['Pomeriggio', 15],
+          ['Sera', 21]
+        ];
+        document.getElementById('meteo-slots').innerHTML = slots.map(([lbl, hr]) => {
+          const t = Math.round(data.hourly.temperature_2m[hr]);
+          const ic = wmoToInfo(data.hourly.weather_code[hr]).icon;
+          return `
+            <div class="flex flex-col items-center gap-1.5 py-3.5 px-1 rounded-2xl bg-slate-100/70 dark:bg-slate-800/50">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${lbl}</span>
+              <span>${ICONS[ic]}</span>
+              <span class="text-base font-bold font-mono text-slate-800 dark:text-slate-100">${t}°</span>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        document.getElementById('meteo-icon-box').innerHTML = ICONS.w_partly;
+        document.getElementById('meteo-quick-desc').textContent = 'Impossibile caricare il meteo live (verifica la connessione Wi-Fi).';
+      }
+    }
+
+    function selectWeatherPreset(key) {
+      if (!WEATHER_CITIES[key]) return;
+      activeWeatherKey = key;
+      try { localStorage.setItem(STORAGE_KEYS.WEATHER, key); } catch (e) {}
+      loadLiveWeather(key);
+    }
+
+    /* =====================================================================
+       CALENDARIO + AGENDA LOCALE / .ICS
+       ===================================================================== */
+    let viewYear = nowDate.getFullYear();
+    let viewMonth = nowDate.getMonth();
+    let selectedDateKey = todayKey;
+    let agendaEvents = [];
+
+    function loadAgendaEvents() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.EVENTS));
+        if (Array.isArray(saved)) agendaEvents = saved;
+      } catch (e) {}
+    }
+
+    function saveAgendaEvents() {
+      try { localStorage.setItem(STORAGE_KEYS.EVENTS, JSON.stringify(agendaEvents)); } catch (e) {}
+    }
+
+    function changeMonth(delta) {
+      viewMonth += delta;
+      if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+      if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+      renderCalendar();
+    }
+
+    function selectDate(dateKey) {
+      selectedDateKey = dateKey;
+      renderCalendar();
+      renderPlanner();
+    }
+
+    function selectToday() {
+      viewYear = nowDate.getFullYear();
+      viewMonth = nowDate.getMonth();
+      selectedDateKey = todayKey;
+      renderCalendar();
+      renderPlanner();
+    }
+
+    function jumpToDate(dateKey) {
+      const [y, m] = dateKey.split('-').map(Number);
+      viewYear = y;
+      viewMonth = m - 1;
+      selectedDateKey = dateKey;
+      renderCalendar();
+      renderPlanner();
+    }
+
+    function renderCalendar() {
+      const labelDate = new Date(viewYear, viewMonth, 1);
+      document.getElementById('cal-month-label').textContent = labelDate.toLocaleDateString('it-IT', {
+        month: 'long', year: 'numeric'
+      });
+
+      const grid = document.getElementById('calendar-grid');
+      grid.innerHTML = '';
+
+      const firstDay = new Date(viewYear, viewMonth, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+      for (let i = 0; i < startOffset; i++) {
+        grid.appendChild(document.createElement('div'));
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dayEvents = agendaEvents.filter(ev => ev.date === key);
+        const hasLocal = dayEvents.some(ev => ev.source === 'local');
+        const hasIcs = dayEvents.some(ev => ev.source === 'ics');
+        const isToday = key === todayKey;
+        const isSelected = key === selectedDateKey;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectDate(key);
+
+        let cls = 'relative h-14 rounded-2xl text-base font-semibold flex flex-col items-center justify-center transition ';
+        if (isSelected) {
+          cls += 'bg-indigo-600 text-white shadow-sm';
+        } else if (isToday) {
+          cls += 'bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 ring-1 ring-indigo-400/50';
+        } else {
+          cls += 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+        }
+        btn.className = cls;
+
+        const dots = (hasLocal || hasIcs)
+          ? `<span class="flex items-center gap-0.5 mt-0.5">
+              ${hasLocal ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-indigo-500'}"></span>` : ''}
+              ${hasIcs ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-emerald-200' : 'bg-emerald-500'}"></span>` : ''}
+            </span>`
+          : '<span class="h-1.5 mt-0.5"></span>';
+
+        btn.innerHTML = `<span class="leading-none">${day}</span>${dots}`;
+        grid.appendChild(btn);
+      }
+    }
+
+    function renderPlanner() {
+      const [y, m, d] = selectedDateKey.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      document.getElementById('agenda-selected-date-label').textContent = dt.toLocaleDateString('it-IT', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+
+      const listEl = document.getElementById('agenda-list');
+      const items = agendaEvents
+        .filter(ev => ev.date === selectedDateKey)
+        .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+
+      if (items.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 py-5 text-center text-xs text-slate-400 dark:text-slate-500">
+            Nessun impegno per questa giornata. Aggiungine uno qui sopra o importa un file .ics.
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = items.map(ev => {
+          const isIcs = ev.source === 'ics';
+          const dotColor = isIcs ? 'bg-emerald-500' : 'bg-indigo-500';
+          return `
+            <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full ${dotColor} shrink-0"></span>
+                <span class="text-xs font-bold text-slate-500 dark:text-slate-400 shrink-0">${escapeHtml(ev.time || '--:--')}</span>
+                <span class="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(ev.title)}</span>
+              </div>
+              <button type="button" onclick="deleteAgendaEvent('${ev.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 transition shrink-0" title="Elimina">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const upcomingEl = document.getElementById('upcoming-list');
+      const upcoming = agendaEvents
+        .filter(ev => ev.date >= todayKey)
+        .sort((a, b) => a.date.localeCompare(b.date) || (a.time || '').localeCompare(b.time || ''))
+        .slice(0, 5);
+
+      if (upcoming.length === 0) {
+        upcomingEl.innerHTML = '<div class="text-xs text-slate-400 dark:text-slate-500">Nessun impegno futuro in programma.</div>';
+      } else {
+        upcomingEl.innerHTML = upcoming.map(ev => {
+          const [ey, em, ed] = ev.date.split('-').map(Number);
+          const shortDate = new Date(ey, em - 1, ed).toLocaleDateString('it-IT', { day: '2-digit', month: 'short' });
+          const dotColor = ev.source === 'ics' ? 'bg-emerald-500' : 'bg-indigo-500';
+          return `
+            <button type="button" onclick="jumpToDate('${ev.date}')" class="w-full text-left flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-100/70 dark:bg-slate-800/40 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-2 h-2 rounded-full ${dotColor} shrink-0"></span>
+                <span class="text-sm font-bold text-indigo-600 dark:text-indigo-400 shrink-0 capitalize w-14">${shortDate}</span>
+                <span class="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(ev.title)}</span>
+              </div>
+              <span class="text-xs font-medium text-slate-600 dark:text-slate-300 shrink-0">${escapeHtml(ev.time)}</span>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    function addAgendaEvent(e) {
+      e.preventDefault();
+      const timeEl = document.getElementById('agenda-time-input');
+      const titleEl = document.getElementById('agenda-title-input');
+      const title = titleEl.value.trim();
+      if (!title) return;
+      agendaEvents.push({
+        id: 'ev_' + Date.now(),
+        date: selectedDateKey,
+        time: timeEl.value || '09:00',
+        title,
+        source: 'local'
+      });
+      saveAgendaEvents();
+      titleEl.value = '';
+      renderCalendar();
+      renderPlanner();
+      showToast('Impegno aggiunto', 'success');
+    }
+
+    function deleteAgendaEvent(id) {
+      agendaEvents = agendaEvents.filter(ev => ev.id !== id);
+      saveAgendaEvents();
+      renderCalendar();
+      renderPlanner();
+    }
+
+    function importIcsFile(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || '');
+        const blocks = text.split('BEGIN:VEVENT').slice(1);
+        let added = 0;
+        blocks.forEach((b, idx) => {
+          const sumMatch = b.match(/SUMMARY[^:]*:([^\r\n]+)/);
+          const dtMatch = b.match(/DTSTART[^:]*:(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/);
+          if (sumMatch && dtMatch) {
+            agendaEvents.push({
+              id: `ics_${Date.now()}_${idx}`,
+              date: `${dtMatch[1]}-${dtMatch[2]}-${dtMatch[3]}`,
+              time: dtMatch[4] ? `${dtMatch[4]}:${dtMatch[5]}` : 'Tutto il giorno',
+              title: sumMatch[1].trim(),
+              source: 'ics'
+            });
+            added++;
+          }
+        });
+        if (added > 0) {
+          saveAgendaEvents();
+          renderCalendar();
+          renderPlanner();
+          showToast(`Importati ${added} eventi da .ics`, 'success');
+        } else {
+          showToast('Nessun evento valido trovato nel file .ics', 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      let savedTheme = 'dark';
+      let savedOrientation = 'landscape';
+      let savedWeather = 'fara';
+      try {
+        savedTheme = localStorage.getItem(STORAGE_KEYS.THEME) || 'dark';
+        savedOrientation = localStorage.getItem(STORAGE_KEYS.ORIENTATION) || 'landscape';
+        savedWeather = localStorage.getItem(STORAGE_KEYS.WEATHER) || 'fara';
+      } catch (e) {}
+
+      applyTheme(savedTheme);
+      applyOrientation(savedOrientation === 'portrait');
+      updateClockAndGreeting();
+      setInterval(updateClockAndGreeting, 1000);
+
+      activeWeatherKey = savedWeather;
+      loadLiveWeather(activeWeatherKey);
+      setInterval(() => loadLiveWeather(activeWeatherKey), 30 * 60 * 1000);
+
+      loadAgendaEvents();
+      renderCalendar();
+      renderPlanner();
+    });
+  </script>
+</body>
+</html>
